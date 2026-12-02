@@ -550,16 +550,7 @@ class SatelliteDisplay extends utils.Adapter {
         const entered = this.pairingQueue.then(() => this.enterPairedTablet(request, from));
         // the next pairing waits for this one to be saved; the answer does not
         this.pairingQueue = entered
-            .then(
-                e =>
-                    new Promise(resolve => {
-                        const timer = this.setTimeout(() => {
-                            this.timers.delete(timer);
-                            resolve(e.save());
-                        }, 500);
-                        this.timers.add(timer);
-                    }),
-            )
+            .then(e => this.delay(500).then(() => e.save()))
             .catch(e => this.log.error(`A tablet could not be paired: ${e.message}`));
         return (await entered).answer;
     }
@@ -1296,8 +1287,8 @@ class SatelliteDisplay extends utils.Adapter {
             if (radio.action === 'stop' || radio.action === 'next' || radio.action === 'prev') {
                 write = [`${base}.${radio.action}`, true];
             } else if (radio.action === 'sleep') {
-                const sleep = await this.getForeignStateAsync(`${base}.sleep`).catch(() => null);
-                write = [`${base}.sleep`, nextSleep(sleep?.val)];
+                const timer = await this.getForeignStateAsync(`${base}.sleep`).catch(() => null);
+                write = [`${base}.sleep`, nextSleep(timer?.val)];
             } else if (radio.action === 'volUp' || radio.action === 'volDown') {
                 const volume = await this.getForeignStateAsync(`${base}.volume`).catch(() => null);
                 write = [

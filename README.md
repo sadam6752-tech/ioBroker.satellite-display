@@ -341,6 +341,11 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (sadam6752-tech) The save after a pairing waits with `this.delay()` of the adapter instead of an own timer promise;
+  repository checker S5051
+
 ### 0.4.4 (2026-11-27)
 
 - (sadam6752-tech) A thermostat can take the whole page of a satellite (size `f`, 2 × 4 cells, satellite firmware 2.6.0):
