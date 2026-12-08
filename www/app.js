@@ -19,7 +19,7 @@
     const WAIT_MS = 60_000;
     /** Points a chart keeps */
     const CHART_POINTS = 60;
-    /** Icons of map, flow and camera beyond those of the firmware (Material Design Icons 7.4.47, Apache License 2.0) */
+    /** Icons of map, flow, camera and overlays beyond those of the firmware (Material Design Icons 7.4.47, Apache License 2.0) */
     const EXTRA_ICONS = {
         'transmission-tower':
             'M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z',
@@ -30,6 +30,11 @@
             'M1.2,4.47L2.5,3.2L20,20.72L18.73,22L16.73,20H4A2,2 0 0,1 2,18V6C2,5.78 2.04,5.57 2.1,5.37L1.2,4.47M7,4L9,2H15L17,4H20A2,2 0 0,1 22,6V18C22,18.6 21.74,19.13 21.32,19.5L16.33,14.5C16.76,13.77 17,12.91 17,12A5,5 0 0,0 12,7C11.09,7 10.23,7.24 9.5,7.67L5.82,4H7M7,12A5,5 0 0,0 12,17C12.5,17 13.03,16.92 13.5,16.77L11.72,15C10.29,14.85 9.15,13.71 9,12.28L7.23,10.5C7.08,10.97 7,11.5 7,12M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9Z',
         plus: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z',
         minus: 'M19,13H5V11H19V13Z',
+        // the severities of a text of screen.show
+        information:
+            'M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
+        alert: 'M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z',
+        'alert-octagon': 'M13,13H11V7H13M13,17H11V15H13M15.73,3H8.27L3,8.27V15.73L8.27,21H15.73L21,15.73V8.27L15.73,3Z',
     };
 
     // ---- texts -------------------------------------------------------------------------------------------------
@@ -987,6 +992,14 @@
      * @param {any} d - Its arguments
      */
     function onAction(name, d) {
+        if (name === 'overlay_show') {
+            showOverlay(d);
+            return;
+        }
+        if (name === 'overlay_hide') {
+            hideOverlay(String(d.id || ''));
+            return;
+        }
         if (name === 'lock_config') {
             lockConfig(d);
             return;
@@ -2074,7 +2087,8 @@
         const font = Math.max(10, Math.min(14, h / 12));
         g.font = `${font}px system-ui, sans-serif`;
 
-        const now = Date.now();
+        // a chart of screen.show ends at its own end, a trend now
+        const now = tile.end || Date.now();
         const span = tile.period * 3600_000;
         const t0 = now - span;
         const colors = [cssColor(tile.color) || SERIES_COLORS[0], ...SERIES_COLORS.slice(1)];
@@ -2514,6 +2528,9 @@
             cam.ok = false;
             drawCamera(tile);
         }
+        if (failed) {
+            tile.onCameraFailed?.();
+        }
         const wait = failed || live ? CAMERA_RETRY_MS : Math.max(1, tile.config.interval) * 1000;
         cam.timer = setTimeout(() => void loadPicture(tile, run), wait);
     }
@@ -2576,6 +2593,183 @@
             }
         }
     }, 60_000);
+
+    // ---- overlays (screen.show, screen.ask of the adapter) ------------------------------------------------------
+
+    /** A picture that is not there in this time is reported as failed (the adapter waits 20 s) */
+    const OVERLAY_PICTURE_MS = 15_000;
+    const SEVERITY_ICONS = { info: 'information', warning: 'alert', alert: 'alert-octagon' };
+    /** @type {Map<string, any>} id → overlay on screen */
+    const overlays = new Map();
+    const overlayEl = document.body.appendChild(el('div'));
+    overlayEl.id = 'overlays';
+    overlayEl.hidden = true;
+
+    /**
+     * @param {string} id - Overlay
+     * @param {string} event - shown, failed, closed, answer
+     * @param {Record<string, unknown>} [extra] - index, error
+     */
+    function overlayEvent(id, event, extra = {}) {
+        if (ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: 'overlay', id, event, ...extra }));
+        }
+    }
+
+    /**
+     * overlay_show {id, kind, title, seconds, text?, severity?, icon?, answers?, src?, interval?, chart?}: something
+     * over the tiles for a while; a tap takes it away (not a question: that needs an answer).
+     *
+     * @param {any} d - Data of the action
+     */
+    function showOverlay(d) {
+        const id = String(d.id || '');
+        if (!/^[a-z0-9]{1,40}$/i.test(id)) {
+            return;
+        }
+        const kind = String(d.kind || '');
+        if (kind === 'ask' && lock.locked) {
+            // an answer would get past the PIN
+            overlayEvent(id, 'failed', { error: 'locked' });
+            return;
+        }
+        removeOverlay(id);
+        const box = el('div', `overlay ${kind}`);
+        const card = box.appendChild(el('div', 'card'));
+        const ov = { id, kind, box, timer: 0, failTimer: 0, tile: null, shown: false };
+        const shown = () => {
+            if (!ov.shown && overlays.get(id) === ov) {
+                ov.shown = true;
+                clearTimeout(ov.failTimer);
+                overlayEvent(id, 'shown');
+            }
+        };
+        const failed = error => {
+            if (!ov.shown && overlays.get(id) === ov) {
+                removeOverlay(id);
+                overlayEvent(id, 'failed', { error });
+            }
+        };
+        if (kind === 'text') {
+            const severity = ['info', 'warning', 'alert'].includes(d.severity) ? d.severity : 'info';
+            card.classList.add(severity);
+            const icon = iconEl(d.icon) || iconEl(SEVERITY_ICONS[severity]);
+            if (icon) {
+                card.appendChild(icon);
+            }
+        }
+        if (d.title) {
+            card.appendChild(el('div', 'title', String(d.title)));
+        }
+        if (kind === 'text' || kind === 'ask') {
+            card.appendChild(el('div', 'text', String(d.text ?? '')));
+        }
+        if (kind === 'ask') {
+            const row = card.appendChild(el('div', 'answers'));
+            (Array.isArray(d.answers) ? d.answers : []).slice(0, 10).forEach((answer, index) => {
+                const button = /** @type {HTMLButtonElement} */ (row.appendChild(el('button', '', String(answer))));
+                button.type = 'button';
+                button.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    removeOverlay(id);
+                    overlayEvent(id, 'answer', { index });
+                });
+            });
+        } else {
+            box.addEventListener('click', () => {
+                removeOverlay(id);
+                overlayEvent(id, 'closed');
+            });
+        }
+        if (kind === 'image' || kind === 'camera') {
+            const interval = numberOrNull(d.interval);
+            const tile = {
+                args: { type: 'overlay' },
+                config: { src: String(d.src || ''), interval: interval === null ? 0 : interval },
+                onCameraFailed: () => failed('the picture cannot be loaded'),
+            };
+            const cam = cameraOf(tile);
+            cam.img.addEventListener('load', shown);
+            card.appendChild(cam.box);
+            ov.tile = tile;
+        } else if (kind === 'chart') {
+            const chart = d.chart || {};
+            const start = Number(chart.start);
+            const end = Number(chart.end);
+            const series = (Array.isArray(chart.series) ? chart.series : []).slice(0, 4);
+            const tile = {
+                args: { type: 'trend', min: 0, max: 0 },
+                color: 0,
+                cursorX: null,
+                end,
+                period: Math.max(1 / 60, (end - start) / 3600_000),
+                items: series.map(sr => {
+                    const points = Array.isArray(sr.points) ? sr.points : [];
+                    const last = points[points.length - 1];
+                    return {
+                        label: String(sr.label ?? ''),
+                        unit: String(sr.unit ?? ''),
+                        decimals: Number(sr.decimals) || 1,
+                        value: last ? Number(last[1]) : undefined,
+                    };
+                }),
+                series: series.map(sr =>
+                    (Array.isArray(sr.points) ? sr.points : []).filter(
+                        p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]),
+                    ),
+                ),
+                parts: {},
+            };
+            tile.parts.legend = card.appendChild(el('div', 'legend'));
+            tile.parts.canvas = card.appendChild(el('canvas', 'trend'));
+            ov.tile = tile;
+        }
+        overlays.set(id, ov);
+        overlayEl.appendChild(box);
+        overlayEl.hidden = false;
+        const seconds = Number(d.seconds);
+        if (seconds > 0) {
+            // the adapter ends it as well; this one is for a connection that is gone
+            ov.timer = setTimeout(() => removeOverlay(id), seconds * 1000 + 2000);
+        }
+        if (ov.tile?.cam) {
+            ov.failTimer = setTimeout(() => failed('no picture in time'), OVERLAY_PICTURE_MS);
+            startCamera(ov.tile);
+        } else if (kind === 'chart') {
+            requestAnimationFrame(() => {
+                drawLegend(ov.tile);
+                drawTrend(ov.tile);
+                shown();
+            });
+        } else {
+            requestAnimationFrame(shown);
+        }
+    }
+
+    /** @param {string} id - Overlay the adapter takes away (screen.hide, its time is over) */
+    function hideOverlay(id) {
+        removeOverlay(id);
+    }
+
+    /** @param {string} id - Overlay */
+    function removeOverlay(id) {
+        const ov = overlays.get(id);
+        if (!ov) {
+            return;
+        }
+        overlays.delete(id);
+        clearTimeout(ov.timer);
+        clearTimeout(ov.failTimer);
+        if (ov.tile?.cam) {
+            stopCamera(ov.tile);
+            for (const url of ov.tile.cam.urls) {
+                URL.revokeObjectURL(url);
+            }
+            ov.tile.cam.urls = [];
+        }
+        ov.box.remove();
+        overlayEl.hidden = overlays.size === 0;
+    }
 
     // ---- pages, clock, idle ------------------------------------------------------------------------------------
 
@@ -2922,7 +3116,8 @@
                 hideNotice();
             }
             $('link').classList.add('ok');
-            socket.send(JSON.stringify({ type: 'hello', version: VERSION }));
+            // features: what this app does beyond the tiles (overlay = screen.show of the adapter)
+            socket.send(JSON.stringify({ type: 'hello', version: VERSION, features: ['overlay'] }));
         });
         socket.addEventListener('message', ev => {
             let msg;

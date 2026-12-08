@@ -52,7 +52,17 @@ describe('commands on the tiles', () => {
         const { answer } = await runCommand('help', {}, ctx());
         // the shape of js-controller PR #3638: the text and the commands with whether they change something
         assert.equal(answer.help, HELP);
-        assert.deepEqual(answer.commands, COMMANDS);
+        // the tile commands stay as they were; the screen commands of the shared catalog follow them
+        assert.deepEqual(answer.commands.slice(0, COMMANDS.length), COMMANDS);
+        assert.deepEqual(
+            answer.commands.slice(COMMANDS.length).map(c => [c.command, c.standard]),
+            [
+                ['screen.getScreens', 'screen.getScreens'],
+                ['screen.show', 'screen.show'],
+                ['screen.hide', 'screen.hide'],
+                ['screen.ask', 'screen.ask'],
+            ],
+        );
         for (const word of [
             'addTile',
             'moveTile',

@@ -31,8 +31,10 @@ const { planRemoval } = require('./lib/cleanup');
 const { SatelliteDeviceManagement } = require('./lib/device-management');
 const { NAMES } = require('./lib/names');
 const { EDIT_COMMANDS, runCommand } = require('./lib/commands');
+const { ScreenCommands, SCREEN_COMMANDS } = require('./lib/screens');
 const {
     toNumber,
+    nameOf,
     isOn,
     textOf,
     stateText,
@@ -66,6 +68,10 @@ const CHART_POINTS = 60;
 const PREVIEW_MS = 10 * 60_000;
 /** Port of the web app of the tablets when the settings name none */
 const DEFAULT_PWA_PORT = 8094;
+/** The help answers of other adapters (their standard commands, for screen.show of a camera) are kept this long */
+const HELP_CACHE_MS = 60_000;
+/** How long another adapter may take to answer help */
+const HELP_WAIT_MS = 3000;
 
 /**
  * @typedef {import('./lib/layout').Tile} Tile
@@ -153,6 +159,10 @@ class SatelliteDisplay extends utils.Adapter {
         this.deviceManagement = new SatelliteDeviceManagement(this);
         // map, flow, trend and camera: what only a tablet draws (track, AIS, history, camera pictures)
         this.tabletTiles = new TabletTiles(this);
+        // screen.getScreens, screen.show, screen.hide, screen.ask of the shared command catalog (lib/screens.js)
+        this.screens = new ScreenCommands(this.screenHost());
+        /** @type {Map<string, {at: number, commands: Promise<Record<string, string>>}>} instance → standard → command */
+        this.helpCache = new Map();
         /** the data directory of the instance (the tracks of the maps) */
         this.dataDir = '';
     }
@@ -215,6 +225,7 @@ class SatelliteDisplay extends utils.Adapter {
             link.on('disconnected', () => void this.onSatelliteLost(sat));
             link.on('input', input => void this.onInput(sat, input));
             link.on('lock', lock => void this.onLockState(sat, lock));
+            link.on('overlay', ev => this.screens.onEvent(sat.id, ev));
             this.links.set(sat.id, link);
             try {
                 link.start();
@@ -424,6 +435,7 @@ class SatelliteDisplay extends utils.Adapter {
             log: this.log,
             onPair: (request, from) => this.onPair(request, from),
             onCamera: (request, res, headers) => this.onCameraRequest(request, res, headers),
+            onOverlay: (request, res, headers) => this.onOverlayRequest(request, res, headers),
         });
         try {
             const address = await server.start({
@@ -470,6 +482,189 @@ class SatelliteDisplay extends utils.Adapter {
             return;
         }
         await this.tabletTiles.serveCamera(b, tabletId, req, res, headers);
+    }
+
+    /**
+     * The picture of an overlay of screen.show, asked for by a tablet that shows it (GET /t/<key>/ov/<id>).
+     *
+     * @param {{key: string, id: string, req: import('node:http').IncomingMessage}} request - Which
+     * @param {import('node:http').ServerResponse} res - Response
+     * @param {Record<string, string>} headers - Headers of every answer
+     */
+    async onOverlayRequest({ key, id, req }, res, headers) {
+        const link = this.tabletOfKey(key);
+        const tabletId = link ? [...this.links].find(([, l]) => l === link)?.[0] : undefined;
+        if (!tabletId) {
+            res.writeHead(404, headers);
+            res.end();
+            return;
+        }
+        await this.screens.servePicture(tabletId, id, req, res, headers);
+    }
+
+    /**
+     * What the screen commands need from the adapter (lib/screens.js ScreenHost).
+     *
+     * @returns {import('./lib/screens').ScreenHost} The host
+     */
+    screenHost() {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
+        const adapter = this;
+        return {
+            displays: () => [...this.satellites.values()],
+            linkOf: id => this.links.get(id),
+            roomsOf: () => this.roomsOfDisplays(),
+            cameraTiles: () =>
+                this.bound
+                    .filter(b => b.tile.type === 'camera')
+                    .map(b => ({
+                        name: String(b.args?.label || b.tile.label || ''),
+                        ref: b,
+                        interval: Number(b.tile.interval) || 0,
+                    }))
+                    .filter(c => c.name),
+            askAdapter: (instance, command, message, ms) =>
+                this.withTimeout(this.sendToAsync(instance, command, message), ms),
+            instancesWith: standard => this.instancesWith(standard),
+            commandOf: async (instance, standard) => (await this.standardsOf(instance))[standard] ?? null,
+            readFile: async (meta, file) => {
+                const read = /** @type {{file: Buffer | string, mimeType?: string}} */ (
+                    await this.readFileAsync(meta, file)
+                );
+                return {
+                    data: Buffer.isBuffer(read.file) ? read.file : Buffer.from(String(read.file)),
+                    contentType: read.mimeType,
+                };
+            },
+            history: (ids, start, end) => this.historyOf(ids, start, end),
+            servePicture: (ref, displayId, req, res, headers) =>
+                this.tabletTiles.serveCamera(/** @type {Bound} */ (ref), displayId, req, res, headers),
+            timers: {
+                setTimeout: (fn, ms) => this.setTimeout(fn, ms),
+                clearTimeout: timer => this.clearTimeout(/** @type {ioBroker.Timeout} */ (timer)),
+            },
+            // the log of the adapter exists only once it runs, after the constructor
+            get log() {
+                return adapter.log;
+            },
+        };
+    }
+
+    /**
+     * The rooms (enum.rooms) the satellites and tablets are in: the device object, or a state below it, is a member.
+     *
+     * @returns {Promise<Map<string, {id: string, name: string}>>} Display id → its room
+     */
+    async roomsOfDisplays() {
+        /** @type {Map<string, {id: string, name: string}>} */
+        const rooms = new Map();
+        const enums = await this.getForeignObjectsAsync('enum.rooms.*', 'enum');
+        for (const sat of this.satellites.values()) {
+            const base = `${this.namespace}.${this.baseOf(sat)}`;
+            for (const [id, room] of Object.entries(enums)) {
+                const members = Array.isArray(room?.common?.members) ? room.common.members : [];
+                if (members.some(m => m === base || String(m).startsWith(`${base}.`))) {
+                    rooms.set(sat.id, { id, name: nameOf(room.common.name, this.lang) || id.split('.').pop() || id });
+                    break;
+                }
+            }
+        }
+        return rooms;
+    }
+
+    /**
+     * The commands of another instance by the standard they follow, from its help answer (kept for a minute).
+     *
+     * @param {string} instance - E.g. cameras.0
+     * @returns {Promise<Record<string, string>>} Standard → command
+     */
+    standardsOf(instance) {
+        const cached = this.helpCache.get(instance);
+        if (cached && Date.now() - cached.at < HELP_CACHE_MS) {
+            return cached.commands;
+        }
+        const commands = this.withTimeout(this.sendToAsync(instance, 'help', {}), HELP_WAIT_MS).then(
+            answer => {
+                /** @type {Record<string, string>} */
+                const found = {};
+                const list = /** @type {{commands?: unknown}} */ (answer)?.commands;
+                for (const c of Array.isArray(list) ? list : []) {
+                    if (c && typeof c.command === 'string' && typeof c.standard === 'string') {
+                        found[c.standard] = c.command;
+                    }
+                }
+                return found;
+            },
+            () => ({}),
+        );
+        this.helpCache.set(instance, { at: Date.now(), commands });
+        return commands;
+    }
+
+    /**
+     * The running instances whose help marks a standard command (e.g. camera.snapshot).
+     *
+     * @param {string} standard - The standard
+     * @returns {Promise<{instance: string, command: string}[]>} Instance and its command
+     */
+    async instancesWith(standard) {
+        const view = await this.getObjectViewAsync('system', 'instance', {
+            startkey: 'system.adapter.',
+            endkey: 'system.adapter.\u9999',
+        });
+        /** @type {{instance: string, command: string}[]} */
+        const found = [];
+        for (const row of view?.rows ?? []) {
+            const common = /** @type {{enabled?: boolean, supportedMessages?: {help?: boolean}}} */ (
+                row.value?.common ?? {}
+            );
+            const instance = row.id.replace(/^system\.adapter\./, '');
+            if (instance === this.namespace || !common.enabled || common.supportedMessages?.help !== true) {
+                continue;
+            }
+            const alive = await this.getForeignStateAsync(`${row.id}.alive`).catch(() => null);
+            if (!alive?.val) {
+                continue;
+            }
+            const command = (await this.standardsOf(instance))[standard];
+            if (command) {
+                found.push({ instance, command });
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The series of a chart of screen.show, from the history adapter of the settings.
+     *
+     * @param {string[]} ids - States
+     * @param {number} start - From (ms)
+     * @param {number} end - To (ms)
+     * @returns {Promise<{label: string, unit: string, decimals?: number, points: number[][]}[] | null>} Series,
+     *   null without a history adapter
+     */
+    async historyOf(ids, start, end) {
+        const instance = String(this.config.historyInstance || '').trim();
+        if (!instance) {
+            return null;
+        }
+        const series = [];
+        for (const id of ids) {
+            const obj = await this.getForeignObjectAsync(id).catch(() => null);
+            const common = /** @type {Partial<ioBroker.StateCommon>} */ (obj?.common ?? {});
+            let points = [];
+            try {
+                points = await this.tabletTiles.readSeries(instance, id, start, end);
+            } catch (e) {
+                this.log.debug(`History of ${id} from ${instance}: ${e.message}`);
+            }
+            series.push({
+                label: nameOf(common.name, this.lang) || id.split('.').pop() || id,
+                unit: String(common.unit ?? ''),
+                points,
+            });
+        }
+        return series;
     }
 
     /**
@@ -815,6 +1010,17 @@ class SatelliteDisplay extends utils.Adapter {
         };
         if (EDIT_COMMANDS.includes(obj.command)) {
             await this.onEditCommand(obj.command, /** @type {Record<string, unknown>} */ (obj.message || {}), reply);
+            return;
+        }
+        if (SCREEN_COMMANDS.includes(obj.command)) {
+            const message = obj.message && typeof obj.message === 'object' ? obj.message : {};
+            let answer;
+            try {
+                answer = await this.screens.run(obj.command, /** @type {Record<string, unknown>} */ (message));
+            } catch (e) {
+                answer = { error: e.message, reason: 'FAILED' };
+            }
+            reply(answer);
             return;
         }
         if (obj.command === 'tabletLinks') {
@@ -1333,6 +1539,8 @@ class SatelliteDisplay extends utils.Adapter {
         await this.setupBrightness(sat);
         await this.setupMedia(sat);
         await this.sendLayout(sat);
+        // an overlay of screen.show that is still on comes back after the layout
+        this.screens.onReady(sat.id);
         await this.setState(`${this.baseOf(sat)}.connected`, { val: true, ack: true });
         await this.updateConnection();
     }
@@ -2152,6 +2360,7 @@ class SatelliteDisplay extends utils.Adapter {
     onUnload(callback) {
         this.stopping = true;
         try {
+            this.screens.stop();
             for (const timer of this.timers) {
                 this.clearTimeout(timer);
             }

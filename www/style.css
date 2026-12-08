@@ -1201,3 +1201,121 @@ input.level::-moz-range-thumb {
 .mapEmpty[hidden] {
     display: none;
 }
+
+/* overlays of screen.show / screen.ask: over everything, the keypad and the clock included */
+#overlays {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#overlays[hidden] {
+    display: none;
+}
+
+#overlays .overlay {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+#overlays .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--gap) * 1.5);
+    max-width: 92vw;
+    max-height: 92vh;
+    padding: calc(var(--gap) * 2.5);
+    border-radius: var(--radius);
+    background: var(--tile);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+#overlays .card > .icon {
+    width: clamp(40px, 10vmin, 96px);
+    height: clamp(40px, 10vmin, 96px);
+    fill: var(--accent);
+}
+
+#overlays .card.warning > .icon {
+    fill: #f59e0b;
+}
+
+#overlays .card.alert {
+    border: 3px solid var(--alert);
+}
+
+#overlays .card.alert > .icon {
+    fill: var(--alert);
+}
+
+#overlays .title {
+    font-size: clamp(18px, 4vmin, 40px);
+    font-weight: 600;
+}
+
+#overlays .text {
+    font-size: clamp(16px, 3.2vmin, 32px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#overlays .answers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+}
+
+#overlays .answers button {
+    min-width: 8em;
+    padding: 0.8em 1.4em;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: clamp(16px, 3vmin, 28px);
+}
+
+#overlays .image .card,
+#overlays .camera .card,
+#overlays .chart .card {
+    width: 92vw;
+    height: 92vh;
+}
+
+#overlays .camera.overlay .camera,
+#overlays .image.overlay .camera {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+#overlays .overlay .camera img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#overlays .chart .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    justify-content: center;
+}
+
+#overlays .chart canvas.trend {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
