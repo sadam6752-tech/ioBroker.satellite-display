@@ -367,7 +367,7 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.5.0 (2026-12-08)
 
 - (sadam6752-tech) Screen commands of the shared command catalog: `screen.getScreens`, `screen.show` (text, picture,
   camera, chart), `screen.hide` and `screen.ask` show an overlay on a tablet for a while, without a restart
@@ -417,12 +417,6 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
   fetched by the adapter, so the address with its password stays in ioBroker); two more sizes on a tablet, 3 × 2 and
   4 × 3
 - (GermanBluefox) Tablet web app: a tap on a page dot in the bar goes to that page
-
-### 0.4.0 (2026-11-16)
-
-- (sadam6752-tech) New tab Devices with the ioBroker Device Manager: every satellite and tablet as a card with its
-  connection, screen lock, brightness and volume, "Send the tiles again", and for a tablet the link with the QR code
-  and "New link"; the details show grid, pages and tiles, the bar above the cards the links of all tablets
 
 ## License
 

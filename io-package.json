@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "satellite-display",
-        "version": "0.4.4",
+        "version": "0.5.0",
         "news": {
+            "0.5.0": {
+                "en": "Screen commands of the shared command catalog: screen.getScreens, screen.show (text, picture, camera, chart), screen.hide and screen.ask show an overlay on a tablet for a while, without a restart",
+                "de": "Bildschirmbefehle des gemeinsamen Befehlskatalogs: screen.getScreens, screen.show (Text, Bild, Kamera, Diagramm), screen.hide und screen.ask zeigen eine Einblendung auf einem Tablet für eine Weile, ohne Neustart",
+                "ru": "Команды экрана общего каталога команд: screen.getScreens, screen.show (текст, изображение, камера, график), screen.hide и screen.ask на время показывают окно поверх плиток планшета, без перезапуска",
+                "pt": "Comandos de ecrã do catálogo comum de comandos: screen.getScreens, screen.show (texto, imagem, câmara, gráfico), screen.hide e screen.ask mostram uma sobreposição num tablet durante algum tempo, sem reinício",
+                "nl": "Schermcommando's van de gedeelde commandocatalogus: screen.getScreens, screen.show (tekst, afbeelding, camera, grafiek), screen.hide en screen.ask tonen een tijdje een overlay op een tablet, zonder herstart",
+                "fr": "Commandes d’écran du catalogue de commandes partagé : screen.getScreens, screen.show (texte, image, caméra, graphique), screen.hide et screen.ask affichent une superposition sur une tablette pendant un moment, sans redémarrage",
+                "it": "Comandi dello schermo del catalogo comune dei comandi: screen.getScreens, screen.show (testo, immagine, telecamera, grafico), screen.hide e screen.ask mostrano una sovrapposizione su un tablet per un po', senza riavvio",
+                "es": "Comandos de pantalla del catálogo común de comandos: screen.getScreens, screen.show (texto, imagen, cámara, gráfico), screen.hide y screen.ask muestran una superposición en una tableta durante un tiempo, sin reinicio",
+                "pl": "Polecenia ekranu ze wspólnego katalogu poleceń: screen.getScreens, screen.show (tekst, obraz, kamera, wykres), screen.hide i screen.ask pokazują na chwilę nakładkę na tablecie, bez ponownego uruchamiania",
+                "uk": "Команди екрана спільного каталогу команд: screen.getScreens, screen.show (текст, зображення, камера, графік), screen.hide і screen.ask на деякий час показують накладку на планшеті, без перезапуску",
+                "zh-cn": "共享命令目录的屏幕命令：screen.getScreens、screen.show（文本、图片、摄像头、图表）、screen.hide 和 screen.ask 可在平板电脑上临时显示叠加层，无需重启"
+            },
             "0.4.4": {
                 "en": "Radio tiles for ioBroker.webradio; firmware update and volume of voice satellites in the tab Devices; thermostat on the whole page (f) and tall (t)",
                 "de": "Radio-Kacheln für ioBroker.webradio; Firmware-Update und Lautstärke von Sprachsatelliten im Reiter Geräte; Thermostat über die ganze Seite (f) und hoch (t)",
@@ -80,19 +93,6 @@
                 "pl": "Usunięty lub przemianowany satelita albo tablet zachowuje stany z ustawieniami innych adapterów (History, InfluxDB, SQL) i ostrzega w logu. Klucz szyfrowania API jest ukryty w ustawieniach.",
                 "uk": "Видалений або перейменований сателіт чи планшет зберігає стани з налаштуваннями інших адаптерів (History, InfluxDB, SQL) і попереджає про це в журналі. Ключ шифрування API у налаштуваннях приховано.",
                 "zh-cn": "删除或重命名的卫星或平板会保留带有其他适配器设置（History、InfluxDB、SQL）的状态，并在日志中发出警告。设置中的 API 加密密钥已隐藏。"
-            },
-            "0.3.1": {
-                "en": "Tablets can show a clock with the date when idle (tab Tablets: on/off and minutes); a touch shows the keypad of the screen lock or the tiles. The tile editor draws a tablet exactly as the tablet shows it. Tab Authentication describes the screen lock of the tablets.",
-                "de": "Tablets können im Ruhezustand eine Uhr mit Datum zeigen (Reiter Tablets: an/aus und Minuten); eine Berührung zeigt das Ziffernfeld der Bildschirmsperre oder die Kacheln. Der Kachel-Editor zeichnet ein Tablet genau so, wie das Tablet es zeigt. Der Reiter Authentifizierung beschreibt die Bildschirmsperre der Tablets.",
-                "ru": "Планшеты в простое могут показывать часы с датой (вкладка Tablets: вкл./выкл. и минуты); касание открывает клавиатуру блокировки экрана или плитки. Редактор плиток рисует планшет точно так, как его показывает планшет. Вкладка «Аутентификация» описывает блокировку экрана планшетов.",
-                "pt": "Os tablets podem mostrar um relógio com a data quando inativos (separador Tablets: ligar/desligar e minutos); um toque mostra o teclado do bloqueio de ecrã ou os mosaicos. O editor de mosaicos desenha um tablet exatamente como o tablet o mostra. O separador Autenticação descreve o bloqueio de ecrã dos tablets.",
-                "nl": "Tablets kunnen in rust een klok met datum tonen (tabblad Tablets: aan/uit en minuten); een aanraking toont het toetsenblok van de schermvergrendeling of de tegels. De tegeleditor tekent een tablet precies zoals de tablet het toont. Het tabblad Authenticatie beschrijft de schermvergrendeling van de tablets.",
-                "fr": "Les tablettes peuvent afficher une horloge avec la date au repos (onglet Tablets : activé/désactivé et minutes) ; un contact affiche le pavé du verrouillage d'écran ou les tuiles. L'éditeur de tuiles dessine une tablette exactement comme la tablette l'affiche. L'onglet Authentification décrit le verrouillage d'écran des tablettes.",
-                "it": "I tablet possono mostrare un orologio con la data quando sono inattivi (scheda Tablets: on/off e minuti); un tocco mostra il tastierino del blocco schermo o i riquadri. L'editor dei riquadri disegna un tablet esattamente come lo mostra il tablet. La scheda Autenticazione descrive il blocco schermo dei tablet.",
-                "es": "Las tabletas pueden mostrar un reloj con la fecha en reposo (pestaña Tablets: activado/desactivado y minutos); un toque muestra el teclado del bloqueo de pantalla o los mosaicos. El editor de mosaicos dibuja una tableta exactamente como la muestra la tableta. La pestaña Autenticación describe el bloqueo de pantalla de las tabletas.",
-                "pl": "Tablety w bezczynności mogą pokazywać zegar z datą (karta Tablets: wł./wył. i minuty); dotknięcie pokazuje klawiaturę blokady ekranu albo kafelki. Edytor kafelków rysuje tablet dokładnie tak, jak pokazuje go tablet. Karta Uwierzytelnianie opisuje blokadę ekranu tabletów.",
-                "uk": "Планшети в простої можуть показувати годинник з датою (вкладка Tablets: увімк./вимк. і хвилини); дотик відкриває клавіатуру блокування екрана або плитки. Редактор плиток малює планшет точно так, як його показує планшет. Вкладка «Автентифікація» описує блокування екрана планшетів.",
-                "zh-cn": "平板电脑空闲时可显示带日期的时钟（Tablets 选项卡：开/关及分钟数）；触摸后显示屏幕锁的数字键盘或磁贴。磁贴编辑器按平板电脑实际显示的样子绘制平板电脑。身份验证选项卡说明了平板电脑的屏幕锁。"
             }
         },
         "titleLang": {

@@ -2,6 +2,12 @@
 
 Versions that no longer fit into the changelog of the [README](README.md) (it keeps the last five) are moved here.
 
+### 0.4.0 (2026-11-16)
+
+- (sadam6752-tech) New tab Devices with the ioBroker Device Manager: every satellite and tablet as a card with its
+  connection, screen lock, brightness and volume, "Send the tiles again", and for a tablet the link with the QR code
+  and "New link"; the details show grid, pages and tiles, the bar above the cards the links of all tablets
+
 ### 0.3.2 (2026-11-16)
 
 - (sadam6752-tech) Objects of a removed or renamed satellite or tablet, of the tablets when the web app is off and of
