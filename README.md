@@ -320,6 +320,7 @@ firmware needs the actions `overlay_text`, `overlay_ask` and `overlay_hide` firs
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `info.connection`                                               | all satellites are connected and have their tiles (with tablets only: the web app runs)                     |
 | `satellites.<name>.connected`                                   | this satellite is connected and has its tiles (role `indicator.reachable`)                                  |
+| `satellites.<name>.unreachable`                                 | the inverse of `connected` (role `indicator.maintenance.unreach`, for the type detector of vis and iot)     |
 | `satellites.<name>.lastTouch`                                   | the last touch on a tile, as JSON (`page`, `slot`, `input`, `value`, `ts`)                                  |
 | `satellites.<name>.resend`                                      | button: sends all tiles again                                                                               |
 | `satellites.<name>.locked`                                      | the screen is locked; write `true` / `false` to lock or unlock (only with a screen lock)                    |
@@ -335,7 +336,7 @@ firmware needs the actions `overlay_text`, `overlay_ask` and `overlay_hide` firs
 | `satellites.<name>.firmware.updating`, `.progress`              | the satellite installs an update now, and how far (0-100 %, when the firmware reports it)                   |
 | `satellites.<name>.firmware.check`                              | button: look for a new firmware now                                                                         |
 | `satellites.<name>.firmware.install`                            | button: install the offered firmware (the satellite restarts)                                               |
-| `tablets.<name>.connected`                                      | this tablet is connected and has its tiles (a sleeping tablet is not)                                       |
+| `tablets.<name>.connected`, `.unreachable`                      | this tablet is connected and has its tiles (a sleeping tablet is not), and the inverse                      |
 | `tablets.<name>.lastTouch`, `.resend`, `.locked`, `.failedPins` | as for a satellite                                                                                          |
 
 The satellite keeps no layout: after a restart or a lost connection the adapter sends all tiles and their values
@@ -366,6 +367,11 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (sadam6752-tech) Every satellite and tablet also has `unreachable` (role `indicator.maintenance.unreach`), the inverse
+  of `connected`, so the type detector of vis and iot sees whether the display is online; `connected` stays (#29)
 
 ### 0.5.0 (2026-12-08)
 

@@ -867,6 +867,19 @@ class SatelliteDisplay extends utils.Adapter {
                 },
                 native: {},
             });
+            // the inverse of connected, the role typedetector (vis, iot) reads for online/offline
+            await this.extendObject(`${base}.unreachable`, {
+                type: 'state',
+                common: {
+                    name: NAMES.unreachable,
+                    type: 'boolean',
+                    role: 'indicator.maintenance.unreach',
+                    read: true,
+                    write: false,
+                    def: true,
+                },
+                native: {},
+            });
             await this.extendObject(`${base}.lastTouch`, {
                 type: 'state',
                 common: { name: NAMES.lastTouch, type: 'string', role: 'json', read: true, write: false, def: '' },
@@ -877,7 +890,7 @@ class SatelliteDisplay extends utils.Adapter {
                 common: { name: NAMES.resend, type: 'boolean', role: 'button', read: false, write: true, def: false },
                 native: {},
             });
-            await this.setState(`${base}.connected`, { val: false, ack: true });
+            await this.setConnected(sat, false);
             if (sat.pinHash) {
                 await this.extendObject(`${base}.locked`, {
                     type: 'state',
@@ -1541,7 +1554,7 @@ class SatelliteDisplay extends utils.Adapter {
         await this.sendLayout(sat);
         // an overlay of screen.show that is still on comes back after the layout
         this.screens.onReady(sat.id);
-        await this.setState(`${this.baseOf(sat)}.connected`, { val: true, ack: true });
+        await this.setConnected(sat, true);
         await this.updateConnection();
     }
 
@@ -1750,8 +1763,20 @@ class SatelliteDisplay extends utils.Adapter {
                 ? `${this.labelOf(sat)} disconnected, it connects again when it is awake`
                 : `${this.labelOf(sat)} disconnected, connecting again`,
         );
-        await this.setState(`${this.baseOf(sat)}.connected`, { val: false, ack: true });
+        await this.setConnected(sat, false);
         await this.updateConnection();
+    }
+
+    /**
+     * connected and its inverse unreachable (role indicator.maintenance.unreach, GitHub issue #29).
+     *
+     * @param {SatelliteConfig} sat - Satellite or tablet
+     * @param {boolean} on - Connected
+     */
+    async setConnected(sat, on) {
+        const base = this.baseOf(sat);
+        await this.setState(`${base}.connected`, { val: on, ack: true });
+        await this.setState(`${base}.unreachable`, { val: !on, ack: true });
     }
 
     /**
