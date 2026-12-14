@@ -2,6 +2,25 @@
 
 Versions that no longer fit into the changelog of the [README](README.md) (it keeps the last five) are moved here.
 
+### 0.4.1 (2026-11-17)
+
+- (GermanBluefox) "Pair a tablet" (tab Tablets and Device Manager): a one-time QR code that the ioBroker Visu app scans;
+  the tablet enters itself in the settings with its name and screen size and gets its link
+- (GermanBluefox) The web app of the tablets runs without a tablet entered too, so that one can pair itself
+- (GermanBluefox) The links and QR codes of the tablets name the LAN address of the host, no longer the first address of
+  its list, which was the one of Tailscale (100.x) on a host with Tailscale
+- (GermanBluefox) Four new tile types, on the satellites (firmware 2.4.0) and the tablets: group (up to four values
+  in one tile), tank (fill level, optional litres), battery (charge, bolt while charging, optional power) and status
+  (an icon that lights up while on); the tile editor draws them, the commands `addTile`/`updateTile` take them
+- (GermanBluefox) Tablet web app: the name of a value tile is no longer bold, and the toggle of a wide switch sits in
+  the middle of its line instead of half cut off at the bottom edge
+- (GermanBluefox) Four tile types for tablets only: map (OpenStreetMap with the boat, its track, AIS targets and the
+  anchor circle of ioBroker.nmea, seamarks of OpenSeaMap), energy flow (solar, battery, grid, consumption), history
+  chart (up to four series with axes, the period switched on the tablet) and camera (a picture or an MJPEG stream,
+  fetched by the adapter, so the address with its password stays in ioBroker); two more sizes on a tablet, 3 × 2 and
+  4 × 3
+- (GermanBluefox) Tablet web app: a tap on a page dot in the bar goes to that page
+
 ### 0.4.0 (2026-11-16)
 
 - (sadam6752-tech) New tab Devices with the ioBroker Device Manager: every satellite and tablet as a card with its

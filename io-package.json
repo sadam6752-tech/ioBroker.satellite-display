@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "satellite-display",
-        "version": "0.5.0",
+        "version": "0.5.1",
         "news": {
+            "0.5.1": {
+                "en": "New state unreachable (role indicator.maintenance.unreach) for every satellite and tablet, the inverse of connected, for the type detector of vis and iot",
+                "de": "Neuer Zustand unreachable (Rolle indicator.maintenance.unreach) für jeden Satelliten und jedes Tablet, das Gegenteil von connected, für den Typdetektor von vis und iot",
+                "ru": "Новое состояние unreachable (роль indicator.maintenance.unreach) у каждого сателлита и планшета, обратное connected, для детектора типов vis и iot",
+                "pt": "Novo estado unreachable (função indicator.maintenance.unreach) para cada satélite e tablet, o inverso de connected, para o detetor de tipos do vis e do iot",
+                "nl": "Nieuwe status unreachable (rol indicator.maintenance.unreach) voor elke satelliet en tablet, het omgekeerde van connected, voor de typedetector van vis en iot",
+                "fr": "Nouvel état unreachable (rôle indicator.maintenance.unreach) pour chaque satellite et tablette, l’inverse de connected, pour le détecteur de types de vis et iot",
+                "it": "Nuovo stato unreachable (ruolo indicator.maintenance.unreach) per ogni satellite e tablet, l'inverso di connected, per il rilevatore di tipi di vis e iot",
+                "es": "Nuevo estado unreachable (rol indicator.maintenance.unreach) para cada satélite y tableta, el inverso de connected, para el detector de tipos de vis e iot",
+                "pl": "Nowy stan unreachable (rola indicator.maintenance.unreach) dla każdego satelity i tabletu, odwrotność connected, dla detektora typów vis i iot",
+                "uk": "Новий стан unreachable (роль indicator.maintenance.unreach) для кожного сателіта й планшета, протилежний connected, для детектора типів vis та iot",
+                "zh-cn": "每个卫星设备和平板电脑新增状态 unreachable（角色 indicator.maintenance.unreach），与 connected 相反，供 vis 和 iot 的类型检测器使用"
+            },
             "0.5.0": {
                 "en": "Screen commands of the shared command catalog: screen.getScreens, screen.show (text, picture, camera, chart), screen.hide and screen.ask show an overlay on a tablet for a while, without a restart",
                 "de": "Bildschirmbefehle des gemeinsamen Befehlskatalogs: screen.getScreens, screen.show (Text, Bild, Kamera, Diagramm), screen.hide und screen.ask zeigen eine Einblendung auf einem Tablet für eine Weile, ohne Neustart",
@@ -80,19 +93,6 @@
                 "pl": "Nowa karta Urządzenia z Device Managerem: każdy satelita i tablet jako karta z połączeniem, blokadą ekranu, jasnością i głośnością, „wyślij kafelki ponownie” oraz linkiem z kodem QR tabletu.",
                 "uk": "Нова вкладка «Пристрої» з Device Manager: кожен сателіт і планшет як картка зі зв’язком, блокуванням екрана, яскравістю й гучністю, повторним надсиланням плиток і посиланням із QR-кодом планшета.",
                 "zh-cn": "新增“设备”选项卡（设备管理器）：每个卫星和平板显示为一张卡片，包含连接状态、屏幕锁定、亮度和音量、“重新发送磁贴”，以及平板的链接和二维码。"
-            },
-            "0.3.2": {
-                "en": "A removed or renamed satellite or tablet keeps states that carry settings of other adapters (History, InfluxDB, SQL) and warns in the log. The API encryption key is hidden in the settings.",
-                "de": "Ein entfernter oder umbenannter Satellit oder Tablet behält Datenpunkte mit Einstellungen anderer Adapter (History, InfluxDB, SQL) und warnt im Log. Der API-Schlüssel wird in den Einstellungen verdeckt angezeigt.",
-                "ru": "Удалённый или переименованный сателлит или планшет сохраняет состояния с настройками других адаптеров (History, InfluxDB, SQL) и предупреждает об этом в логе. Ключ шифрования API в настройках скрыт.",
-                "pt": "Um satélite ou tablet removido ou renomeado mantém os estados com definições de outros adaptadores (History, InfluxDB, SQL) e avisa no registo. A chave de encriptação da API fica oculta nas definições.",
-                "nl": "Een verwijderde of hernoemde satelliet of tablet behoudt states met instellingen van andere adapters (History, InfluxDB, SQL) en waarschuwt in het log. De API-sleutel is in de instellingen verborgen.",
-                "fr": "Un satellite ou une tablette supprimé ou renommé conserve les états portant des réglages d'autres adaptateurs (History, InfluxDB, SQL) et avertit dans le journal. La clé de chiffrement de l'API est masquée dans les réglages.",
-                "it": "Un satellite o tablet rimosso o rinominato mantiene gli stati con impostazioni di altri adattatori (History, InfluxDB, SQL) e avvisa nel log. La chiave di crittografia dell'API è nascosta nelle impostazioni.",
-                "es": "Un satélite o tableta eliminado o renombrado conserva los estados con ajustes de otros adaptadores (History, InfluxDB, SQL) y avisa en el registro. La clave de cifrado de la API queda oculta en los ajustes.",
-                "pl": "Usunięty lub przemianowany satelita albo tablet zachowuje stany z ustawieniami innych adapterów (History, InfluxDB, SQL) i ostrzega w logu. Klucz szyfrowania API jest ukryty w ustawieniach.",
-                "uk": "Видалений або перейменований сателіт чи планшет зберігає стани з налаштуваннями інших адаптерів (History, InfluxDB, SQL) і попереджає про це в журналі. Ключ шифрування API у налаштуваннях приховано.",
-                "zh-cn": "删除或重命名的卫星或平板会保留带有其他适配器设置（History、InfluxDB、SQL）的状态，并在日志中发出警告。设置中的 API 加密密钥已隐藏。"
             }
         },
         "titleLang": {
