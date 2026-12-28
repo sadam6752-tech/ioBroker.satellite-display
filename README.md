@@ -368,7 +368,7 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.5.2 (2026-12-28)
 
 - (sadam6752-tech) `@2colors/esphome-native-api` 1.3.8 skips messages it does not know by itself, the own workaround
   is gone; other dependencies updated
@@ -406,10 +406,6 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 ### 0.4.3 (2026-11-20)
 
 - (sadam6752-tech) The text above the Devices tab has all size attributes (checker W5507)
-
-### 0.4.2 (2026-11-19)
-
-- (sadam6752-tech) The adapter declares that it answers `help` (`common.supportedMessages.help`, js-controller PR #3638), and the answer lists the commands with whether they change something (`commands: [{command, write}]`), so agents such as ioBroker.pi-agent find and use them
 
 ## License
 

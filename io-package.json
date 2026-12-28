@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "satellite-display",
-        "version": "0.5.1",
+        "version": "0.5.2",
         "news": {
+            "0.5.2": {
+                "en": "Dependencies updated; the protocol library of the satellites now skips unknown messages by itself",
+                "de": "Abhängigkeiten aktualisiert; die Protokollbibliothek der Satelliten überspringt unbekannte Nachrichten jetzt selbst",
+                "ru": "Обновлены зависимости; библиотека протокола сателлитов теперь сама пропускает неизвестные сообщения",
+                "pt": "Dependências atualizadas; a biblioteca de protocolo dos satélites ignora agora por si própria as mensagens desconhecidas",
+                "nl": "Afhankelijkheden bijgewerkt; de protocolbibliotheek van de satellieten slaat onbekende berichten nu zelf over",
+                "fr": "Dépendances mises à jour ; la bibliothèque de protocole des satellites ignore désormais elle-même les messages inconnus",
+                "it": "Dipendenze aggiornate; la libreria del protocollo dei satelliti ora ignora da sola i messaggi sconosciuti",
+                "es": "Dependencias actualizadas; la biblioteca de protocolo de los satélites omite ahora por sí misma los mensajes desconocidos",
+                "pl": "Zaktualizowano zależności; biblioteka protokołu satelitów sama pomija teraz nieznane wiadomości",
+                "uk": "Оновлено залежності; бібліотека протоколу сателітів тепер сама пропускає невідомі повідомлення",
+                "zh-cn": "更新了依赖项；卫星设备的协议库现在会自行跳过未知消息"
+            },
             "0.5.1": {
                 "en": "New state unreachable (role indicator.maintenance.unreach) for every satellite and tablet, the inverse of connected, for the type detector of vis and iot",
                 "de": "Neuer Zustand unreachable (Rolle indicator.maintenance.unreach) für jeden Satelliten und jedes Tablet, das Gegenteil von connected, für den Typdetektor von vis und iot",
@@ -80,19 +93,6 @@
                 "pl": "Parowanie tabletu kodem QR w aplikacji ioBroker Visu; nowe kafelki grupa, zbiornik, bateria i status (oprogramowanie satelity 2.4.0); mapa, przepływ energii, wykres historii i kamera dla tabletów; linki tabletów podają adres LAN hosta (autor GermanBluefox)",
                 "uk": "Прив'язка планшета за QR-кодом через застосунок ioBroker Visu; нові плитки група, бак, батарея і статус (прошивка сателіта 2.4.0); мапа, потік енергії, графік історії та камера для планшетів; посилання планшетів вказують LAN-адресу хоста (від GermanBluefox)",
                 "zh-cn": "使用 ioBroker Visu 应用通过二维码配对平板；新增磁贴：组、水箱、电池和状态（卫星固件 2.4.0）；平板专用的地图、能量流、历史图表和摄像头磁贴；平板链接使用主机的局域网地址（由 GermanBluefox 提供）"
-            },
-            "0.4.0": {
-                "en": "New tab Devices with the Device Manager: every satellite and tablet as a card with its connection, screen lock, brightness and volume, \"send the tiles again\", and the link with the QR code of a tablet.",
-                "de": "Neuer Reiter Geräte mit dem Konfigurations-Manager: jeder Satellit und jedes Tablet als Karte mit Verbindung, Bildschirmsperre, Helligkeit und Lautstärke, „Kacheln erneut senden“ und dem Link mit QR-Code eines Tablets.",
-                "ru": "Новая вкладка «Устройства» с Device Manager: каждый сателлит и планшет как карточка со связью, блокировкой экрана, яркостью и громкостью, повторной отправкой плиток и ссылкой с QR-кодом планшета.",
-                "pt": "Novo separador Dispositivos com o Device Manager: cada satélite e tablet como um cartão com a ligação, bloqueio do ecrã, brilho e volume, \"reenviar os mosaicos\" e a ligação com o código QR de um tablet.",
-                "nl": "Nieuw tabblad Apparaten met de Device Manager: elke satelliet en tablet als kaart met verbinding, schermvergrendeling, helderheid en volume, \"tegels opnieuw verzenden\" en de link met QR-code van een tablet.",
-                "fr": "Nouvel onglet Appareils avec le Device Manager : chaque satellite et tablette sous forme de carte avec sa connexion, le verrouillage de l'écran, la luminosité et le volume, « renvoyer les tuiles » et le lien avec le code QR d'une tablette.",
-                "it": "Nuova scheda Dispositivi con il Device Manager: ogni satellite e tablet come scheda con connessione, blocco schermo, luminosità e volume, \"invia di nuovo i riquadri\" e il link con il codice QR di un tablet.",
-                "es": "Nueva pestaña Dispositivos con el Device Manager: cada satélite y tableta como una tarjeta con su conexión, bloqueo de pantalla, brillo y volumen, \"reenviar los mosaicos\" y el enlace con el código QR de una tableta.",
-                "pl": "Nowa karta Urządzenia z Device Managerem: każdy satelita i tablet jako karta z połączeniem, blokadą ekranu, jasnością i głośnością, „wyślij kafelki ponownie” oraz linkiem z kodem QR tabletu.",
-                "uk": "Нова вкладка «Пристрої» з Device Manager: кожен сателіт і планшет як картка зі зв’язком, блокуванням екрана, яскравістю й гучністю, повторним надсиланням плиток і посиланням із QR-кодом планшета.",
-                "zh-cn": "新增“设备”选项卡（设备管理器）：每个卫星和平板显示为一张卡片，包含连接状态、屏幕锁定、亮度和音量、“重新发送磁贴”，以及平板的链接和二维码。"
             }
         },
         "titleLang": {
