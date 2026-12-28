@@ -14,7 +14,6 @@ const {
     parseFirmwareState,
     parseUpdateLogLine,
     registerUpdateMessages,
-    skipUnknownMessages,
 } = require('../../lib/satellite');
 const { SatelliteDeviceManagement, cardOf, detailsOf, fill, FIRMWARE_WATCH } = require('../../lib/device-management');
 const { DM_TEXTS } = require('../../lib/dm-texts');
@@ -41,7 +40,6 @@ describe('firmware update: protocol', () => {
         const body = Buffer.from(msg.serializeBinary());
         const helper = new PlaintextFrameHelper('127.0.0.1', 1);
         helper.end = () => undefined;
-        skipUnknownMessages(helper);
         /** @type {any[]} */
         const got = [];
         helper.on('message', m => got.push(m));

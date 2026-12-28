@@ -302,48 +302,48 @@ describe('satellite link', () => {
     });
 });
 
-describe('protocol library workaround', () => {
+describe('protocol library', () => {
     const PlaintextFrameHelper = require('@2colors/esphome-native-api/lib/utils/plaintextFrameHelper');
-    const { skipUnknownMessages } = require('../../lib/satellite');
+    const { id_to_type } = require('@2colors/esphome-native-api/lib/utils/messages');
 
     /**
-     * @param {number} id - Message type
+     * @param {number} id - Message type (below 128: one byte)
      * @param {number[]} body - Message bytes
      * @returns {Buffer} One plaintext frame (0x00, length, type, body)
      */
     const frame = (id, body) => Buffer.from([0, body.length, id, ...body]);
 
     /**
-     * @param {boolean} patched - With the workaround
-     * @returns {{types: string[], errors: string[]}} What the frame helper reported for one chunk
+     * @param {Buffer} unknown - A frame before "list entities done" in the same chunk
+     * @returns {{types: string[], errors: string[]}} What the frame helper reported
      */
-    function feed(patched) {
+    function feed(unknown) {
         const helper = new PlaintextFrameHelper('127.0.0.1', 1);
         helper.end = () => undefined; // no socket in this test
-        if (patched) {
-            skipUnknownMessages(helper);
-        }
         /** @type {string[]} */
         const types = [];
         /** @type {string[]} */
         const errors = [];
         helper.on('message', m => types.push(m.constructor.type));
         helper.on('error', e => errors.push(e.message));
-        // an event entity (107, unknown to the library), then "list entities done" (19)
-        helper.onData(Buffer.concat([frame(107, [0x0a, 0x01, 0x41]), frame(19, [])]));
+        helper.onData(Buffer.concat([unknown, frame(19, [])]));
         helper.destroy();
         return { types, errors };
     }
 
-    it('skips a message type the library does not know and reads the next one', () => {
-        const { types, errors } = feed(true);
-        assert.deepEqual(types, ['UnknownMessage', 'ListEntitiesDoneResponse']);
+    // up to version 1.3.7 the rest of the chunk was dropped and the connection closed: the list of actions stayed
+    // incomplete
+    it('skips a message type it does not know and reads the next one', () => {
+        assert.equal(/** @type {Record<string, string>} */ (id_to_type)[300], undefined);
+        // type 300 as a varint
+        const { types, errors } = feed(Buffer.from([0, 3, 0xac, 0x02, 0x0a, 0x01, 0x41]));
+        assert.deepEqual(types, ['ListEntitiesDoneResponse']);
         assert.deepEqual(errors, []);
     });
 
-    it('without the workaround the next message is lost (proof that it is needed)', () => {
-        const { types, errors } = feed(false);
-        assert.ok(!types.includes('ListEntitiesDoneResponse'));
-        assert.ok(errors.length > 0);
+    it('reads an event entity (107) and the message after it', () => {
+        const { types, errors } = feed(frame(107, [0x0a, 0x01, 0x41]));
+        assert.deepEqual(types, ['ListEntitiesEventResponse', 'ListEntitiesDoneResponse']);
+        assert.deepEqual(errors, []);
     });
 });

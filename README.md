@@ -368,6 +368,12 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
     ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (sadam6752-tech) `@2colors/esphome-native-api` 1.3.8 skips messages it does not know by itself, the own workaround
+  is gone; other dependencies updated
+- (sadam6752-tech) The tests run on Linux and Windows, no longer on macOS
+
 ### 0.5.1 (2026-12-14)
 
 - (sadam6752-tech) Every satellite and tablet also has `unreachable` (role `indicator.maintenance.unreach`), the inverse
